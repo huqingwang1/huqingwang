@@ -1,0 +1,27 @@
+server:
+  port: 8083
+
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  datasource:
+    url: "jdbc:mysql://127.0.0.1:3306/orderdb?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true"
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: ${DB_USERNAME:logistics}
+    password: "${DB_PASSWORD:L0g1sT1cs@Mysql2026!}"
+
+order:
+  # 运费估算参数（演示用，真实应按区域/重量/时效计价）
+  base-fee: 8
+  per-kg-fee: 5
+  # logistics-service 地址（服务间直连，不过网关 → 必须用 127.0.0.1:8084）
+  # ⚠️ 这个地址只能配到「不带 @LoadBalanced」的 RestTemplate（directRestTemplate）上。
+  #    若配到 @LoadBalanced 的 bean，LB 会把 127.0.0.1 当成 Nacos **服务名**去查 →
+  #    No instances available for 127.0.0.1 → 生成运单失败、订单降级为 WAYBILL_PENDING。
+  logistics-service-url: http://127.0.0.1:8084
+
+logging:
+  level:
+    com.logistics: INFO

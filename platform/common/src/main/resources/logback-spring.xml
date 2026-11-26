@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ============================================================
+  平台统一日志配置（放在 common 模块，所有微服务共用一份）
+  ============================================================
+  1) 输出格式保持 Spring Boot 默认的语义，便于运维比对；
+  2) 通过 MaskingPatternLayout 在「整行落盘前」统一脱敏：
+     手机号 / 身份证 / JWT / Bearer / password 键值；
+  3) 日志级别仍由各服务的 logging.level.* 覆盖，本文件只定格式与 appender。
+
+  为什么不用 %maskedMsg 转换器：那样只能覆盖消息体，异常堆栈里回显的
+  敏感入参仍会漏出去；改用自定义 Layout 包住整行输出，覆盖面更完整。
+
+  注意：本文件注释里不能出现连续两个减号，XML 规范不允许，会导致
+  Logback 解析失败、服务起不来（此坑已踩过一次）。
+-->
+<configuration>
+    <property name="LOG_PATTERN"
+              value="%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{36} - %msg%n%ex"/>
+
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder class="ch.qos.logback.core.encoder.LayoutWrappingEncoder">
+            <charset>UTF-8</charset>
+            <layout class="com.logistics.platform.common.logging.MaskingPatternLayout">
+                <pattern>${LOG_PATTERN}</pattern>
+            </layout>
+        </encoder>
+    </appender>
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+    </root>
+</configuration>

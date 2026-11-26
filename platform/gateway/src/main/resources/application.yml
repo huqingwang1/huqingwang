@@ -1,0 +1,99 @@
+server:
+  port: 8080
+
+spring:
+  cloud:
+    gateway:
+      routes:
+        # 用户 / 鉴权（含管理端独立登录 /admin/auth/login）
+        - id: user-service
+          uri: lb://user-service
+          predicates:
+            - Path=/api/auth/**, /api/admin/auth/**, /api/user/**
+          filters:
+            - StripPrefix=1
+        # 订单
+        - id: order-service
+          uri: lb://order-service
+          predicates:
+            - Path=/api/orders/**
+          filters:
+            - StripPrefix=1
+        # 物流 / 运单（控制器基路径是 /waybills，故剥离 /api/logistics 两段）
+        - id: logistics-service
+          uri: lb://logistics-service
+          predicates:
+            - Path=/api/logistics/**
+          filters:
+            - StripPrefix=2
+            # P0-2：剥离外网传入的内部令牌头，确保只有内网直连（order/payment）能带令牌调用写接口
+            - RemoveRequestHeader=X-Internal-Token
+        # 通知
+        - id: notification-service
+          uri: lb://notification-service
+          predicates:
+            - Path=/api/notify/**, /api/notifications/**
+          filters:
+            - StripPrefix=1
+        # 支付
+        - id: payment-service
+          uri: lb://payment-service
+          predicates:
+            - Path=/api/pay/**
+          filters:
+            - StripPrefix=1
+        # 报表
+        - id: report-service
+          uri: lb://report-service
+          predicates:
+            - Path=/api/report/**
+          filters:
+            - StripPrefix=1
+        # 快递微服务（独立工程，未注册 Nacos，用静态地址）
+        # 其控制器基路径本身就是 /api/express，因此透传、不剥离前缀
+        - id: express-service
+          uri: ${EXPRESS_SERVICE_URL:http://127.0.0.1:8081}
+          predicates:
+            - Path=/api/express/**
+        # 工单服务（流程⑦转人工 / ⑬ AGENT 处理）
+        - id: ticket-service
+          uri: lb://ticket-service
+          predicates:
+            - Path=/api/tickets/**
+          filters:
+            - StripPrefix=1
+        # AI 智能客服（Python 服务，静态地址）
+        # FastAPI 暴露的是 /chat、/rag、/notify，故剥离 /api/ai 两段
+        - id: ai-service
+          uri: ${AI_SERVICE_URL:http://127.0.0.1:8000}
+          predicates:
+            - Path=/api/ai/**
+          filters:
+            - StripPrefix=2
+
+# 灰度发布：金丝雀比例（0~100）。在 Nacos 配置中心修改后热更新（@RefreshScope）。
+gray:
+  release-ratio: 0
+
+jwt:
+  secret: ${JWT_SECRET:CHANGE_ME_JWT_SECRET_32BYTES_MINIMUM}
+  expire-minutes: 120
+  # #134 令牌吊销黑名单：网关侧启用，指向独立库 authdb
+  blacklist-enabled: true
+  blacklist-jdbc-url: jdbc:mysql://127.0.0.1:3306/authdb?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+  blacklist-username: ${DB_USERNAME:logistics}
+  blacklist-password: "${DB_PASSWORD:L0g1sT1cs@Mysql2026!}"
+
+logging:
+  level:
+    com.logistics.gateway: DEBUG
+
+# 网关限流（自实现，滑动窗口 60s）。enabled=false 可一键关闭。
+ratelimit:
+  enabled: ${RATELIMIT_ENABLED:true}
+  # 登录/注册接口按来源 IP 限流，压制撞库
+  login-per-minute: 10
+  # 已登录用户按 userId 限流
+  user-per-minute: 300
+  # 匿名（白名单以外无令牌）按来源 IP 限流
+  anon-per-minute: 60

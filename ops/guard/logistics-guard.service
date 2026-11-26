@@ -1,0 +1,14 @@
+[Unit]
+Description=Logistics resource guard watchdog (circuit breaker for high-concurrency stress test)
+After=network.target docker.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /home/ubuntu/logistics/guard.py
+Restart=always
+RestartSec=3
+Environment=HOME=/home/ubuntu
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=default.target

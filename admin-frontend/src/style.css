@@ -1,0 +1,301 @@
+:root {
+  --bg-0: #04060f;
+  --bg-1: #0a0f1d;
+  --bg-2: #0f1830;
+  --line: rgba(130, 165, 225, 0.18);
+  --line-strong: rgba(130, 165, 225, 0.34);
+  --accent-1: #38bdf8;
+  --accent-2: #6366f1;
+  --accent-3: #22d3ee;
+  --text: #e8eefc;
+  --text-2: #9fb0d0;
+  --text-3: #6b7c9e;
+  --danger: #f87171;
+  /* 高级感重做：可见表面层级 + 中性冷灰描边 + 暖色数据强调 */
+  --surface-1: rgba(255,255,255,0.045);
+  --surface-2: rgba(255,255,255,0.07);
+  --surface-3: rgba(255,255,255,0.11);
+  --line-neutral: rgba(165, 190, 230, 0.15);
+  --line-neutral-strong: rgba(165, 190, 230, 0.24);
+  --accent-warm: #f59e0b;
+  --warm-2: #fbbf24;
+  --mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Consolas, monospace;
+  /* 衬线标题字族：与用户端统一，用于品牌字与面板大标题 */
+  --font-display: Georgia, "Times New Roman", "Songti SC", "STSong", "Source Han Serif SC", "Noto Serif SC", "SimSun", serif;
+  --grad-signature: linear-gradient(120deg, #38bdf8 0%, #6366f1 100%);
+  --grad-brand: linear-gradient(115deg, #eaf2ff 0%, #38bdf8 52%, #818cf8 100%);
+
+  /* ============================================================
+     Element Plus 暗色变量（与用户端 main.js 注入的同一套）
+     ------------------------------------------------------------
+     EP 的 .el-input__wrapper 背景取 var(--el-fill-color-blank)，
+     该变量属浅色调色板，默认纯白 -> 深色页面里输入框/下拉框一片白。
+     直接覆盖变量即可一处生效到 input / select / date-picker 等全部控件。
+     ============================================================ */
+  --el-fill-color-blank: rgba(255,255,255,0.04);
+  --el-fill-color-light: rgba(255,255,255,0.06);
+  --el-fill-color-lighter: rgba(255,255,255,0.03);
+  --el-bg-color: #0a0f1d;
+  --el-bg-color-page: #04060f;
+  --el-bg-color-overlay: #0f1830;
+  --el-text-color-primary: #e8eefc;
+  --el-text-color-regular: #c9d6f2;
+  --el-text-color-secondary: #9fb0d0;
+  --el-text-color-placeholder: rgba(255,255,255,0.42);
+  --el-border-color: rgba(130,165,225,0.22);
+  --el-border-color-light: rgba(130,165,225,0.18);
+  --el-border-color-lighter: rgba(130,165,225,0.12);
+  --el-border-color-extra-light: rgba(130,165,225,0.08);
+  --el-input-bg-color: rgba(255,255,255,0.04);
+  --el-input-border-color: rgba(255,255,255,0.14);
+  --el-input-hover-border-color: rgba(255,255,255,0.24);
+  --el-input-focus-border-color: rgba(56,189,248,0.65);
+  --el-input-text-color: #ffffff;
+  --el-input-placeholder-color: rgba(255,255,255,0.42);
+  --el-disabled-bg-color: rgba(255,255,255,0.03);
+  --el-disabled-text-color: rgba(255,255,255,0.32);
+  --el-disabled-border-color: rgba(255,255,255,0.10);
+  --el-textarea-bg-color: rgba(255,255,255,0.04);
+  --el-textarea-border-color: rgba(255,255,255,0.14);
+  --el-textarea-text-color: #ffffff;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; height: 100%; }
+body {
+  font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg-0);
+  color: var(--text);
+  overflow-x: hidden;
+}
+
+/* 管理端通用面板（深色） */
+.panel {
+  position: relative;
+  /* 与可视化大屏面板同一质感：同色阶、同圆角、同内外阴影 */
+  background: linear-gradient(160deg, rgba(18,27,49,0.76), rgba(7,11,24,0.78));
+  border: 1px solid rgba(158, 195, 245, 0.22);
+  border-radius: 20px;
+  padding: 22px 24px;
+  box-shadow: 0 30px 80px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.03), inset 0 1px 0 rgba(255,255,255,0.13);
+}
+.panel::before {
+  content: '';
+  position: absolute; inset: 0; border-radius: 16px;
+  background:
+    radial-gradient(420px 220px at 92% -8%, rgba(99,102,241,0.16), transparent 60%),
+    radial-gradient(360px 200px at -6% 110%, rgba(56,189,248,0.12), transparent 60%);
+  pointer-events: none;
+}
+.panel-head { display: flex; align-items: center; margin-bottom: 18px; }
+.panel-title { color: #fff; font-size: 16px; font-weight: 700; letter-spacing: 1px; padding-left: 12px; position: relative; }
+.panel-title::before { content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 4px; height: 16px; border-radius: 3px; background: var(--grad-signature); box-shadow: 0 0 10px rgba(56,189,248,0.5); }
+.panel-sub { color: var(--text-3); font-size: 12px; margin-top: 4px; }
+.head-spacer { flex: 1; }
+
+/* 兼容旧 .primary-btn 用法的兜底（最终外观由下方全局规则控制） */
+.primary-btn {
+  font-weight: 600;
+  letter-spacing: 2px;
+}
+.dark-table { background: transparent; width: 100%; }
+.dark-table :deep(th.el-table__cell) {
+  background: rgba(8,12,28,0.65) !important;
+  color: var(--text-2) !important;
+  border-bottom: 1px solid rgba(56,189,248,0.15) !important;
+  font-weight: 600; letter-spacing: 1px;
+}
+.dark-table :deep(tr td.el-table__cell) {
+  background: transparent !important;
+  border-bottom: 1px solid rgba(56,189,248,0.06) !important;
+  color: #e2e8f0;
+}
+.dark-table :deep(.el-table__empty-block) { background: transparent; }
+.dark-table :deep(.el-table__empty-text) { color: var(--text-3); }
+
+/* ============================================================
+   跨端统一按钮交互样式 — 与 NotificationView"刷新"按钮同源
+   覆盖范围：
+     - Element Plus 原生：.el-button--primary / .el-button.is-primary / .el-button (default/text)
+     - 项目自定义类：  .primary-btn / .link-btn / .ops-btn / .logout-btn
+   触发条件：hover / active / focus / :loading(true) / disabled
+   ============================================================ */
+
+/* 主按钮：蓝紫渐变 + 阴影 + 字间距
+   同时匹配 Element Plus 类型与项目自定义 .primary-btn 类 */
+.el-button--primary,
+.el-button.is-primary,
+.primary-btn,
+.primary-btn.primary-btn--alt {
+  background: linear-gradient(120deg, #38bdf8, #6366f1) !important;
+  border: 1px solid rgba(56, 189, 248, 0.5) !important;
+  color: #fff !important;
+  font-weight: 600;
+  letter-spacing: 2px;
+  padding: 6px 18px !important;
+  border-radius: 8px !important;
+  box-shadow: 0 4px 14px rgba(56, 189, 248, 0.25);
+  transition:
+    transform .15s ease,
+    box-shadow .25s ease,
+    filter .25s ease,
+    letter-spacing .25s ease,
+    background .25s ease,
+    border-color .25s ease !important;
+}
+
+/* 替换 .primary-btn 紫粉调（注册按钮同款） */
+.primary-btn.primary-btn--alt {
+  background: linear-gradient(120deg, #ec4899, #f43f5e) !important;
+  border-color: rgba(236, 72, 153, 0.5) !important;
+  box-shadow: 0 4px 14px rgba(236, 72, 153, 0.28);
+}
+.primary-btn.primary-btn--alt:hover {
+  background: linear-gradient(120deg, #ec4899, #f43f5e) !important;
+  box-shadow: 0 8px 24px rgba(244, 63, 94, 0.45);
+}
+
+/* 主按钮悬停：亮度提升 + 字间距加大 + 阴影加深 + 轻微抬升 */
+.el-button--primary:hover,
+.el-button.is-primary:hover,
+.primary-btn:hover {
+  filter: brightness(1.08);
+  color: #fff !important;
+  background: linear-gradient(120deg, #38bdf8, #6366f1) !important;
+  box-shadow: 0 8px 24px rgba(99, 102, 241, 0.4);
+  letter-spacing: 3px;
+  transform: translateY(-1px);
+}
+
+/* 主按钮按下：缩放 + 内阴影 */
+.el-button--primary:active,
+.el-button.is-primary:active,
+.primary-btn:active,
+.el-button--primary:focus,
+.el-button.is-primary:focus,
+.primary-btn:focus {
+  transform: scale(0.94);
+  box-shadow: 0 2px 6px rgba(56, 189, 248, 0.3) inset;
+  filter: brightness(0.92);
+  color: #fff !important;
+  background: linear-gradient(120deg, #38bdf8, #6366f1) !important;
+}
+
+/* 所有 el-button 通用：柔光过渡 */
+.el-button {
+  transition:
+    transform .15s ease,
+    background-color .25s ease,
+    border-color .25s ease,
+    color .25s ease,
+    box-shadow .25s ease,
+    filter .25s ease !important;
+}
+
+/* 默认 / 普通按钮：hover 柔光 + active 缩放 */
+.el-button:not(.el-button--primary):not(.is-primary):not(.primary-btn):hover,
+.el-button:not(.el-button--primary):not(.is-primary):not(.primary-btn):focus {
+  filter: brightness(1.05);
+  box-shadow: 0 4px 12px rgba(56, 189, 248, 0.18);
+}
+.el-button:not(.el-button--primary):not(.is-primary):not(.primary-btn):active {
+  transform: scale(0.94);
+  box-shadow: 0 2px 6px rgba(56, 189, 248, 0.2) inset;
+  filter: brightness(0.92);
+}
+
+/* 文字按钮 + .link-btn + .ops-btn + .logout-btn：按压缩放 + 字间距 */
+.el-button.is-text,
+.el-button--text,
+.link-btn,
+.ops-btn,
+.logout-btn {
+  transition:
+    transform .15s ease,
+    letter-spacing .2s ease,
+    color .2s ease,
+    box-shadow .25s ease,
+    background-color .25s ease,
+    filter .25s ease !important;
+}
+.el-button.is-text:hover,
+.el-button--text:hover,
+.link-btn:hover,
+.ops-btn:hover,
+.logout-btn:hover {
+  letter-spacing: 1.5px;
+  transform: translateY(-1px);
+}
+.el-button.is-text:active,
+.el-button--text:active,
+.link-btn:active,
+.ops-btn:active,
+.logout-btn:active {
+  transform: scale(0.94);
+  letter-spacing: 2px;
+}
+
+/* 加载态：外圈脉冲（1.1s）；与 Element Plus 自带 spinner 叠加 */
+.el-button--primary.is-loading,
+.el-button.is-primary.is-loading,
+.el-button.is-loading,
+.primary-btn.is-loading {
+  animation: btnPulse 1.1s ease-out !important;
+  pointer-events: none;
+}
+@keyframes btnPulse {
+  0%   { box-shadow: 0 0 0 0    rgba(56, 189, 248, 0.55); }
+  60%  { box-shadow: 0 0 0 14px rgba(56, 189, 248, 0);    }
+  100% { box-shadow: 0 0 0 0    rgba(56, 189, 248, 0);    }
+}
+
+/* 禁用态：清晰但不刺眼 */
+.el-button.is-disabled,
+.el-button[disabled],
+.primary-btn.is-disabled,
+.primary-btn[disabled] {
+  filter: grayscale(0.4);
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* 空状态插图：默认插图偏浅，深色底上压暗降饱和，避免整页最亮的一块是"没数据" */
+.el-empty__image svg, .el-empty__image img { opacity: .42; filter: grayscale(1) brightness(.92); }
+.el-empty__description p { color: var(--text-3) !important; letter-spacing: 1px; }
+/* ============================================================
+   el-tag 深色化（两端统一）
+   ------------------------------------------------------------
+   Element Plus 浅色型 tag 的底色取 --el-color-*-light-9（近白），
+   深色页面上会变成一排刺眼的白色药丸。只在 tag 元素上覆写
+   --el-tag-* 变量，不碰 EP 全局调色板，语义色仍然可辨。
+   ============================================================ */
+.el-tag:not(.el-tag--dark) {
+  --el-tag-bg-color: rgba(255,255,255,0.07);
+  --el-tag-border-color: rgba(160,195,240,0.26);
+  --el-tag-text-color: #cfe0ff;
+}
+.el-tag--primary:not(.el-tag--dark) {
+  --el-tag-bg-color: rgba(56,189,248,0.14);
+  --el-tag-border-color: rgba(56,189,248,0.38);
+  --el-tag-text-color: #9dd4ff;
+}
+.el-tag--success:not(.el-tag--dark) {
+  --el-tag-bg-color: rgba(52,211,153,0.14);
+  --el-tag-border-color: rgba(52,211,153,0.38);
+  --el-tag-text-color: #6ee7b7;
+}
+.el-tag--warning:not(.el-tag--dark) {
+  --el-tag-bg-color: rgba(245,158,11,0.14);
+  --el-tag-border-color: rgba(245,158,11,0.38);
+  --el-tag-text-color: #fbbf24;
+}
+.el-tag--danger:not(.el-tag--dark),
+.el-tag--error:not(.el-tag--dark) {
+  --el-tag-bg-color: rgba(248,113,113,0.14);
+  --el-tag-border-color: rgba(248,113,113,0.38);
+  --el-tag-text-color: #fca5a5;
+}
+.el-tag--info:not(.el-tag--dark) {
+  --el-tag-bg-color: rgba(148,163,184,0.14);
+  --el-tag-border-color: rgba(148,163,184,0.34);
+  --el-tag-text-color: #cbd5e1;
+}

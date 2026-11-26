@@ -1,0 +1,52 @@
+# K8s 金丝雀部署示例片段（配合 Gateway 的 x-canary 头分流）
+# 流程：先发 canary（1 副本）→ 调 Nacos gray.release-ratio=5 → 观察 → 全量 → 下线旧版
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: logistics-service-canary
+  labels:
+    app: logistics-service
+    version: canary
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: logistics-service
+      version: canary
+  template:
+    metadata:
+      labels:
+        app: logistics-service
+        version: canary
+    spec:
+      containers:
+        - name: logistics-service
+          image: logistics/logistics-service:1.0.0-canary
+          env:
+            - name: NACOS_ADDR
+              value: nacos:8848
+            - name: ROCKETMQ_ADDR
+              value: rocketmq-namesrv:9876
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: logistics-service-stable
+  labels:
+    app: logistics-service
+    version: stable
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: logistics-service
+      version: stable
+  template:
+    metadata:
+      labels:
+        app: logistics-service
+        version: stable
+    spec:
+      containers:
+        - name: logistics-service
+          image: logistics/logistics-service:1.0.0

@@ -1,0 +1,33 @@
+server:
+  port: 8086
+
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  datasource:
+    url: "jdbc:mysql://127.0.0.1:3306/paymentdb?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true"
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: ${DB_USERNAME:logistics}
+    password: "${DB_PASSWORD:L0g1sT1cs@Mysql2026!}"
+
+payment:
+  # 模拟支付平台密钥（真实应为第三方分配给商户的 key，用于回调验签）
+  platform-key: mock-platform-key-2026
+  # 运费支付成功后触发发货的 logistics-service 地址
+  logistics-service-url: http://127.0.0.1:8084
+  # 支付/退款站内通知写入的 notification-service 地址（直连，绕过网关）
+  notification-service-url: http://127.0.0.1:8085
+  # 退款成功后同步取消订单（order-service 直连，绕过网关）
+  order-service-url: http://127.0.0.1:8083
+  # logistics-service-url 见上方「运费支付成功后触发发货」一处定义，此处不重复
+
+# 与 notification-service 的 notification.internal-token 保持一致。
+# 直连 8085 写通知时带上；网关侧已拦掉 /_ 开头路径，这里是第二道防线。
+notification:
+  internal-token: logistics-notify-internal-2026
+
+logging:
+  level:
+    com.logistics: INFO

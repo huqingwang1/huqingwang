@@ -1,0 +1,59 @@
+server:
+  port: 8082
+
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    open-in-view: false
+  datasource:
+    url: "jdbc:mysql://127.0.0.1:3306/userdb?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true"
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: ${DB_USERNAME:logistics}
+    password: "${DB_PASSWORD:L0g1sT1cs@Mysql2026!}"
+  h2:
+    console:
+      enabled: false
+      path: /h2-console
+
+jwt:
+  secret: ${JWT_SECRET:CHANGE_ME_JWT_SECRET_32BYTES_MINIMUM}
+  expire-minutes: 120
+  # #134 令牌吊销黑名单：启用并指向独立库 authdb
+  blacklist-enabled: true
+  blacklist-jdbc-url: jdbc:mysql://127.0.0.1:3306/authdb?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+  blacklist-username: ${DB_USERNAME:logistics}
+  blacklist-password: "${DB_PASSWORD:L0g1sT1cs@Mysql2026!}"
+
+app:
+  # 管理员用户名列表（逗号分隔）：命中者在登录/注册时自动获得 ADMIN 角色，
+  # 用于访问「管理后台」（看板 / 知识库维护）。账号规范仍为纯英文，故用 admin。
+  admin-usernames: admin
+  # 客服用户名列表（逗号分隔）：命中者在登录/注册时自动获得 AGENT 角色，
+  # 用于登录「管理后台」处理工单。账号规范仍为纯英文，故用 agent。
+  agent-usernames: agent
+
+# 聚合统计（个人中心 订单数/工单数/未读数）调用的下游服务地址。
+# ⚠️ 必须用 127.0.0.1:本机端口 —— 8 个 Java 服务是独立进程跑本机端口（svc.sh 启动），
+#    不是 Docker 容器，故不能写 http://order-service 这种 Docker 服务名（DNS 解析不了）。
+#    服务间直连没有网关，X-User-Id 头由 UserService.countOf() 自行注入。
+order:
+  service-url: http://127.0.0.1:8083
+ticket:
+  service-url: http://127.0.0.1:8088
+notification:
+  service-url: http://127.0.0.1:8085
+
+logging:
+  level:
+    com.logistics: INFO
+
+# 图形验证码：默认关闭强制校验，由部署流程通过 SECURITY_CAPTCHA_ENFORCE=true 打开
+security:
+  captcha:
+    enforce: ${SECURITY_CAPTCHA_ENFORCE:false}
+
+# 安全审计日志（写入 authdb.audit_log；连接参数缺省复用 jwt.blacklist-*）
+audit:
+  enabled: ${AUDIT_ENABLED:true}

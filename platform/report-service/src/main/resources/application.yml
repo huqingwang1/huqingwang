@@ -1,0 +1,36 @@
+server:
+  port: 8087
+
+spring:
+  redis:
+    host: ${REDIS_HOST:127.0.0.1}
+    port: ${REDIS_PORT:6379}
+    database: ${REDIS_DB:2}
+    timeout: 2000ms
+    lettuce:
+      pool:
+        max-active: 8
+        max-idle: 4
+        min-idle: 1
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  datasource:
+    url: "jdbc:mysql://127.0.0.1:3306/reportdb?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true"
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: ${DB_USERNAME:logistics}
+    password: "${DB_PASSWORD:L0g1sT1cs@Mysql2026!}"
+
+report:
+  # 数据看板默认统计窗口（天）
+  window-days: 7
+
+# 调 notification-service（服务间直连，没有网关，必须用 127.0.0.1 端口而非 Docker 服务名）
+# ⚠️ 这个地址不能配到带 @LoadBalanced 的 RestTemplate 上，否则 127.0.0.1 会被当成 Nacos 服务名
+notification:
+  service-url: http://127.0.0.1:8085
+
+logging:
+  level:
+    com.logistics: INFO

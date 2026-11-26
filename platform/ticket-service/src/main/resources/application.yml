@@ -1,0 +1,17 @@
+server:
+  port: 8088
+
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  datasource:
+    url: "jdbc:mysql://127.0.0.1:3306/ticketdb?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true"
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: ${DB_USERNAME:logistics}
+    password: "${DB_PASSWORD:L0g1sT1cs@Mysql2026!}"
+
+logging:
+  level:
+    com.logistics: INFO

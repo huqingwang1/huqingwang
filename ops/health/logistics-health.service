@@ -1,0 +1,15 @@
+[Unit]
+Description=Logistics health aggregation (web sidebar real system status)
+After=network.target docker.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /home/ubuntu/logistics/health.py
+Restart=always
+RestartSec=3
+Environment=HOME=/home/ubuntu
+Environment=PYTHONUNBUFFERED=1
+MemoryMax=48M
+
+[Install]
+WantedBy=default.target

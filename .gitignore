@@ -1,0 +1,25 @@
+# 物流管理 + AI 智能客服 项目根忽略规则
+.env
+venv/
+__pycache__/
+*.pyc
+*.class
+target/
+.idea/
+.vscode/
+# 前端依赖与构建产物
+node_modules/
+dist/
+*.log
+# 部署派生产物（压缩包）
+*-dist.tar.gz
+
+# ai-service 运行期产物（不要入库）
+ai-service/data/chroma/        # ChromaDB 向量库持久化目录（启动时按 kb.json 重建）
+ai-service/data/memory.json   # 会话记忆（3a 已切 Redis-only，此文件不再写入，留作兜底）
+
+# 灾难恢复包（含生产密钥与全量业务数据，严禁入库，仅本地保存）
+RECOVERY/
+
+# 导出的分包交付物（zip 为源码副本，无需重复入库）
+导出交付/

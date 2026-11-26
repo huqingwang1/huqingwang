@@ -1,0 +1,16 @@
+# Nacos 配置：Data ID=gateway.yaml, Group=LOGISTICS
+# 修改后 Gateway（@RefreshScope）自动热更新，无需重启。
+gray:
+  release-ratio: 5      # 金丝雀比例（0~100）。5 = 5% 用户命中新版本
+
+jwt:
+  secret: ${JWT_SECRET:CHANGE_ME_JWT_SECRET_32BYTES_MINIMUM}
+  expire-minutes: 1440
+
+# Sentinel 限流阈值（配合 spring-cloud-alibaba-sentinel 下发）
+sentinel:
+  gateway:
+    flow:
+      - resource: user-service
+        count: 200        # 单实例 QPS 上限
+        intervalSec: 1

@@ -1,0 +1,48 @@
+# 服务器 114.132.164.19 中间件编排（低内存优化版）
+# 全部使用 host 网络：避免云服务器公网 IP 为 NAT 导致的 RocketMQ brokerIP1 回连失败
+services:
+  nacos:
+    image: nacos/nacos-server:v2.2.3
+    container_name: nacos
+    network_mode: host
+    restart: always
+    environment:
+      - MODE=standalone
+      - PREFER_HOST_MODE=ip
+      - JVM_XMS=384m
+      - JVM_XMX=384m
+      - JVM_XMN=192m
+      - NACOS_AUTH_ENABLE=false
+      - SPRING_DATASOURCE_PLATFORM=
+    volumes:
+      - ./nacos-logs:/home/nacos/logs
+
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    network_mode: host
+    restart: always
+    command: redis-server --maxmemory 96mb --maxmemory-policy allkeys-lru --save ""
+
+  rmqnamesrv:
+    image: apache/rocketmq:5.1.4
+    container_name: rmqnamesrv
+    network_mode: host
+    restart: always
+    environment:
+      - JAVA_OPT_EXT=-Xms192m -Xmx192m -Xmn96m
+    command: sh mqnamesrv
+
+  rmqbroker:
+    image: apache/rocketmq:5.1.4
+    container_name: rmqbroker
+    network_mode: host
+    restart: always
+    depends_on:
+      - rmqnamesrv
+    environment:
+      - NAMESRV_ADDR=127.0.0.1:9876
+      - JAVA_OPT_EXT=-Xms384m -Xmx384m -Xmn192m
+    volumes:
+      - ./broker.conf:/home/rocketmq/conf/broker.conf
+    command: sh mqbroker -c /home/rocketmq/conf/broker.conf

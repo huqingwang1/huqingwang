@@ -1,0 +1,14 @@
+server:
+  port: 8081
+
+spring:
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 2000ms
+
+# 快递轨迹缓存开关；Redis 不可用时服务自动降级走 DB（当前为 mock 演示数据），
+# 保证没有 Redis 也能正常启动，对应方案 A 第 15 节「防 DB 高频访问」。
+cache:
+  enabled: true

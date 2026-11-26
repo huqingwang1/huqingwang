@@ -1,0 +1,23 @@
+server:
+  port: 8084
+
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  datasource:
+    url: "jdbc:mysql://127.0.0.1:3306/logisticsdb?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true"
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: ${DB_USERNAME:logistics}
+    password: "${DB_PASSWORD:L0g1sT1cs@Mysql2026!}"
+
+logistics:
+  # 对接快递微服务（独立工程 express-service，未注册 Nacos，用静态地址）
+  express-service-url: http://127.0.0.1:8081
+  # 默认快递公司（真实应调用快递100/菜鸟/顺丰开放平台下单获取真实单号）
+  default-company: SF
+
+logging:
+  level:
+    com.logistics: INFO

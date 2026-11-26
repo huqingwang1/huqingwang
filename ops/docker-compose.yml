@@ -1,0 +1,104 @@
+# 物流管理 + AI 客服 —— 中间件与可观测性基础设施
+# 启动：docker compose up -d
+# 说明：各 Java 微服务需先连接 Nacos 注册/配置，再起 Gateway。
+version: "3.8"
+
+services:
+  # 注册中心 + 配置中心
+  nacos:
+    image: nacos/nacos-server:v2.3.2
+    environment:
+      - MODE=standalone
+      - NACOS_AUTH_ENABLE=false
+    ports:
+      - "8848:8848"
+      - "9848:9848"
+    volumes:
+      - nacos-data:/home/nacos/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8848/nacos/health/check"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: logistics
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    command: --default-authentication-plugin=mysql_native_password
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+
+  # 消息队列（物流状态变更事件）
+  rocketmq-namesrv:
+    image: apache/rocketmq:5.2.0
+    ports:
+      - "9876:9876"
+    command: ["sh", "mqnamesrv"]
+  rocketmq-broker:
+    image: apache/rocketmq:5.2.0
+    ports:
+      - "10911:10911"
+      - "10909:10909"
+    environment:
+      - NAMESRV_ADDR=rocketmq-namesrv:9876
+    command: ["sh", "mqbroker", "-n", "rocketmq-namesrv:9876", "autoCreateTopicEnable=true"]
+
+  # 日志（ELK）
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:7.17.18
+    environment:
+      - discovery.type=single-node
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    ports:
+      - "9200:9200"
+  kibana:
+    image: docker.elastic.co/kibana/kibana:7.17.18
+    ports:
+      - "5601:5601"
+    depends_on:
+      - elasticsearch
+
+  # 指标（Prometheus + Grafana）
+  prometheus:
+    image: prom/prometheus:v2.53.0
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    ports:
+      - "9090:9090"
+  grafana:
+    image: grafana/grafana:11.0.0
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    depends_on:
+      - prometheus
+
+  # 链路追踪（可选，应用需引入 skywalking-agent）
+  skywalking-oap:
+    image: apache/skywalking-oap-server:9.7.0
+    ports:
+      - "11800:11800"
+      - "12800:12800"
+  skywalking-ui:
+    image: apache/skywalking-ui:9.7.0
+    ports:
+      - "8088:8080"
+    depends_on:
+      - skywalking-oap
+
+volumes:
+  nacos-data:
+  mysql-data:
+  redis-data:

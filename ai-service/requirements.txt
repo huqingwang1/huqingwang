@@ -1,0 +1,26 @@
+# 物流 AI 智能客服 - Python 服务依赖
+fastapi
+uvicorn
+pydantic-settings
+python-dotenv
+httpx
+openai
+
+# ===== LangGraph 路由工作流智能体（1b + 2a）=====
+# Router + 7 领域子图，复用既有 mock_reply / llm_reply handler
+langgraph
+
+# ===== RAG 向量化改造（ChromaDB 向量库 + LangChain 封装）=====
+# Chroma embedded 本地持久化向量库
+chromadb
+# LangChain 对 Chroma 的封装（Chroma 向量存储）
+langchain-chroma
+# LangChain 的 OpenAI 兼容嵌入（接通义千问 text-embedding-v2）
+langchain-openai
+
+# ===== rag_engine：Hybrid RAG 增强（可插拔，缺依赖自动降级）=====
+# BM25 关键词路 + jieba 中文分词
+rank_bm25
+jieba
+# RAGAS 离线评测专用；仅评测脚本按需 import，不装不影响服务启动
+ragas

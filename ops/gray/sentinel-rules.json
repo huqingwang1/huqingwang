@@ -1,0 +1,26 @@
+[
+  {
+    "resource": "POST:/api/orders",
+    "limitApp": "default",
+    "grade": 1,
+    "count": 100,
+    "strategy": 0,
+    "controlBehavior": 0,
+    "clusterMode": false
+  },
+  {
+    "resource": "POST:/api/ai/chat",
+    "limitApp": "default",
+    "grade": 1,
+    "count": 50,
+    "strategy": 0,
+    "controlBehavior": 0
+  },
+  {
+    "resource": "GET:/api/express/track/{no}",
+    "grade": 0,
+    "count": 80,
+    "timeWindow": 5,
+    "statIntervalSec": 1
+  }
+]
